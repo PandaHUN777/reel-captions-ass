@@ -73,7 +73,10 @@ def group_words(words, words_per_line=3):
 
     Returns a list of ``{"start", "end", "words"}`` groups. Punctuation
     at a word end closes a line early (a natural breath).
+    Raises ValueError if words_per_line is below 1.
     """
+    if words_per_line < 1:
+        raise ValueError("words_per_line must be at least 1")
     groups, cur = [], []
     for w in words:
         cur.append(w)
@@ -134,11 +137,12 @@ def write_captions(words, out_dir, style="pop", words_per_line=3,
                    stem="captions"):
     """Write ``.ass`` + ``.srt`` files. Returns
     ``{"ass_path", "srt_path", "events"}``."""
+    ass = build_ass(words, style, words_per_line)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     ass_path = out_dir / f"{stem}.ass"
     srt_path = out_dir / f"{stem}.srt"
-    ass_path.write_text(build_ass(words, style, words_per_line), encoding="utf-8")
+    ass_path.write_text(ass, encoding="utf-8")
     srt_path.write_text(build_srt(words, words_per_line), encoding="utf-8")
     return {"ass_path": str(ass_path), "srt_path": str(srt_path),
             "events": len(group_words(words, words_per_line))}

@@ -79,6 +79,29 @@ def test_group_words_empty():
     assert group_words([]) == []
 
 
+@pytest.mark.parametrize("words_per_line", [0, -1])
+@pytest.mark.parametrize("builder", [group_words, build_ass, build_srt])
+def test_nonpositive_words_per_line_is_rejected(builder, words_per_line):
+    with pytest.raises(ValueError, match="words_per_line must be at least 1"):
+        builder(SAMPLE, words_per_line=words_per_line)
+
+
+def test_empty_input_still_validates_words_per_line():
+    with pytest.raises(ValueError, match="words_per_line must be at least 1"):
+        group_words([], words_per_line=0)
+
+
+def test_one_word_per_line_is_valid():
+    assert [len(g["words"]) for g in group_words(SAMPLE, words_per_line=1)] == [1] * len(SAMPLE)
+
+
+def test_write_captions_with_invalid_group_size_creates_no_output(tmp_path):
+    out_dir = tmp_path / "captions"
+    with pytest.raises(ValueError, match="words_per_line must be at least 1"):
+        write_captions(SAMPLE, out_dir, words_per_line=0)
+    assert not out_dir.exists()
+
+
 def test_build_ass_has_karaoke_tags():
     ass = build_ass(SAMPLE, style="pop")
     assert "[Script Info]" in ass and "[Events]" in ass
